@@ -129,6 +129,9 @@ def on_batch(state, batch):
             pending = target
         else:
             orders.extend(new_orders)
+    # Sells first: if the order cap ever truncates this reply, it must drop
+    # buys, never the sells that reduce risk.
+    orders.sort(key=lambda o: 0 if o["side"] == "sell" else 1)
     return orders[: state.hello["caps"]["max_orders_per_bar"]]
 
 
